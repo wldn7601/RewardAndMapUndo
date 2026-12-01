@@ -45,7 +45,7 @@ Files:
 
 ## Install
 
-1. Download `RewardAndMapUndo-x.y.z.zip` from [Releases](../../releases).
+1. Download `RewardAndMapUndo-v<mod version>-STS2-<supported game versions>.zip` from [Releases](../../releases) (the file name shows which game versions it supports).
 2. Extract it and put the `RewardAndMapUndo` folder into `Slay the Spire 2/mods/`:
    ```
    Slay the Spire 2/
@@ -140,7 +140,7 @@ APIs that only exist in newer versions are accessed by reflection with a fallbac
 
 ## 설치
 
-1. [Releases](../../releases)에서 `RewardAndMapUndo-x.y.z.zip`을 받습니다.
+1. [Releases](../../releases)에서 `RewardAndMapUndo-v<모드 버전>-STS2-<지원 게임 버전>.zip`을 받습니다(파일 이름에 지원하는 게임 버전이 표시됩니다).
 2. 압축을 풀어 `RewardAndMapUndo` 폴더를 `Slay the Spire 2/mods/` 안에 넣습니다.
    ```
    Slay the Spire 2/
