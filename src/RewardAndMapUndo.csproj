@@ -1,0 +1,54 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!-- Same runtime as the game (.NET 9) and the other STS2 mods. -->
+    <TargetFramework>net9.0</TargetFramework>
+    <AssemblyName>RewardAndMapUndo</AssemblyName>
+    <RootNamespace>RewardAndMapUndo</RootNamespace>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Version>0.3.0</Version>
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+    <DebugType>none</DebugType>
+
+    <!-- Override with: dotnet build -p:GameDir="D:\...\Slay the Spire 2" -->
+    <GameDir Condition="'$(GameDir)' == ''">C:\Program Files (x86)\Steam\steamapps\common\Slay the Spire 2</GameDir>
+    <!-- Build against a saved copy of another game version's DLLs: -p:GameRef=0.111.1  (uses ..\ref\0.111.1) -->
+    <GameDataDir Condition="'$(GameRef)' != ''">$(MSBuildProjectDirectory)\..\ref\$(GameRef)</GameDataDir>
+    <GameDataDir Condition="'$(GameRef)' == ''">$(GameDir)\data_sts2_windows_x86_64</GameDataDir>
+  </PropertyGroup>
+
+  <!-- Game assemblies: referenced only, never copied next to the mod. -->
+  <ItemGroup>
+    <Reference Include="sts2">
+      <HintPath>$(GameDataDir)\sts2.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="GodotSharp">
+      <HintPath>$(GameDataDir)\GodotSharp.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="0Harmony">
+      <HintPath>$(GameDataDir)\0Harmony.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+  <!-- Release package layout: dist/RewardAndMapUndo/{RewardAndMapUndo.dll, RewardAndMapUndo.json} -->
+  <PropertyGroup>
+    <ModFolderName>RewardAndMapUndo</ModFolderName>
+    <DistDir>$(MSBuildProjectDirectory)\..\dist\$(ModFolderName)</DistDir>
+  </PropertyGroup>
+  <Target Name="PackageMod" AfterTargets="Build" Condition="'$(Configuration)' == 'Release'">
+    <Copy SourceFiles="$(TargetPath);$(MSBuildProjectDirectory)\..\RewardAndMapUndo.json" DestinationFolder="$(DistDir)" />
+  </Target>
+
+  <!-- dotnet build -c Release -p:Deploy=true  => also copies the mod into the game's mods folder -->
+  <Target Name="DeployMod" AfterTargets="PackageMod" Condition="'$(Configuration)' == 'Release' And '$(Deploy)' == 'true'">
+    <Copy SourceFiles="$(DistDir)\RewardAndMapUndo.dll;$(DistDir)\RewardAndMapUndo.json" DestinationFolder="$(GameDir)\mods\$(ModFolderName)" />
+    <Message Importance="high" Text="Deployed to $(GameDir)\mods\$(ModFolderName)" />
+  </Target>
+
+</Project>
