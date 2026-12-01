@@ -41,11 +41,11 @@ Files:
 
 ### Notes
 - Singleplayer only.
-- Developed and tested mainly on the **public-beta branch (v0.114.0)**, and also works on the **default branch (v0.111.1)** — one DLL for both.
+- Each release has one zip **per game version** (e.g. `STS2-v0.111.1`, `STS2-v0.114.0`). Download the one that matches your game version.
 
 ## Install
 
-1. Download `RewardAndMapUndo-v<mod version>-STS2-<supported game versions>.zip` from [Releases](../../releases) (the file name shows which game versions it supports).
+1. Check your game version (top-right of the main menu, e.g. `v0.114.0`), then download `RewardAndMapUndo-v<mod version>-STS2-v<game version>.zip` for that version from [Releases](../../releases).
 2. Extract it and put the `RewardAndMapUndo` folder into `Slay the Spire 2/mods/`:
    ```
    Slay the Spire 2/
@@ -83,10 +83,10 @@ dotnet build -c Release -p:Deploy=true   # also copies into the game's mods fold
 dotnet build -c Release -p:GameDir="D:\SteamLibrary\steamapps\common\Slay the Spire 2"
 ```
 
-**Supporting several game versions.** Release builds are compiled against the *oldest* supported game version, so the DLL only uses game APIs that exist in every supported version. Copy that version's `sts2.dll`, `GodotSharp.dll` and `0Harmony.dll` from `data_sts2_windows_x86_64` into `ref/<version>/` (git-ignored; game files are not redistributed) and build with:
+**Per-game-version release zips.** Each zip is built against one game version. Copy that version's `sts2.dll`, `GodotSharp.dll` and `0Harmony.dll` from `data_sts2_windows_x86_64` into `ref/<version>/` (git-ignored; game files are not redistributed) and build with the command below. It writes `dist/RewardAndMapUndo-v<mod version>-STS2-v<game version>.zip` and sets the packaged manifest's `min_game_version` to that game version. When the game updates, add a new release for the new version; earlier releases are left unchanged.
 
 ```sh
-dotnet build -c Release -p:GameRef=0.111.1
+dotnet build -c Release -p:GameRef=0.114.0
 ```
 
 APIs that only exist in newer versions are accessed by reflection with a fallback (see `IsChangingRooms` in `UndoHistory.cs`), and each Harmony patch is applied separately so a missing target only disables that one feature.
@@ -136,11 +136,11 @@ APIs that only exist in newer versions are accessed by reflection with a fallbac
 
 ### 알아둘 점
 - 싱글플레이 전용입니다.
-- 주로 **public-beta 브랜치(v0.114.0)** 기준으로 개발·테스트하며, **기본 브랜치(v0.111.1)**에서도 동작합니다. DLL 하나로 둘 다 지원합니다.
+- 릴리즈마다 **게임 버전별 zip**이 있습니다(예: `STS2-v0.111.1`, `STS2-v0.114.0`). 내 게임 버전에 맞는 것을 받으세요.
 
 ## 설치
 
-1. [Releases](../../releases)에서 `RewardAndMapUndo-v<모드 버전>-STS2-<지원 게임 버전>.zip`을 받습니다(파일 이름에 지원하는 게임 버전이 표시됩니다).
+1. 게임 버전을 확인하고(메인 메뉴 오른쪽 위, 예: `v0.114.0`), [Releases](../../releases)에서 그 버전의 `RewardAndMapUndo-v<모드 버전>-STS2-v<게임 버전>.zip`을 받습니다.
 2. 압축을 풀어 `RewardAndMapUndo` 폴더를 `Slay the Spire 2/mods/` 안에 넣습니다.
    ```
    Slay the Spire 2/
@@ -178,10 +178,10 @@ dotnet build -c Release -p:Deploy=true   # 게임 mods 폴더에도 복사 (게�
 dotnet build -c Release -p:GameDir="D:\SteamLibrary\steamapps\common\Slay the Spire 2"
 ```
 
-**여러 게임 버전 지원.** 릴리즈 빌드는 지원하는 버전 중 *가장 낮은 버전*을 기준으로 컴파일해서, 모든 지원 버전에 공통으로 있는 게임 기능만 쓰게 합니다. 그 버전의 `data_sts2_windows_x86_64`에서 `sts2.dll`, `GodotSharp.dll`, `0Harmony.dll`을 `ref/<버전>/`에 복사하고(git에는 올리지 않음, 게임 파일은 재배포하지 않음) 다음처럼 빌드합니다.
+**게임 버전별 릴리즈 zip.** zip마다 한 게임 버전을 기준으로 빌드합니다. 그 버전의 `data_sts2_windows_x86_64`에서 `sts2.dll`, `GodotSharp.dll`, `0Harmony.dll`을 `ref/<버전>/`에 복사하고(git에는 올리지 않음, 게임 파일은 재배포하지 않음) 아래 명령으로 빌드하면 `dist/RewardAndMapUndo-v<모드 버전>-STS2-v<게임 버전>.zip`이 만들어지고, zip 안 모드 정보의 `min_game_version`이 그 게임 버전으로 설정됩니다. 게임이 업데이트되면 새 버전용 릴리즈를 새로 추가하고, 이전 릴리즈는 수정하지 않습니다.
 
 ```sh
-dotnet build -c Release -p:GameRef=0.111.1
+dotnet build -c Release -p:GameRef=0.114.0
 ```
 
 새 버전에만 있는 기능은 리플렉션으로 찾고 없으면 건너뜁니다(`UndoHistory.cs`의 `IsChangingRooms` 참고). Harmony 패치는 하나씩 따로 적용해서, 대상이 없어지면 그 기능만 꺼집니다.

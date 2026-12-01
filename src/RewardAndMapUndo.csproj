@@ -36,13 +36,33 @@
     </Reference>
   </ItemGroup>
 
-  <!-- Release package layout: dist/RewardAndMapUndo/{RewardAndMapUndo.dll, RewardAndMapUndo.json} -->
+  <!--
+    Release package layout:
+      dist/RewardAndMapUndo/{RewardAndMapUndo.dll, RewardAndMapUndo.json}             (plain build)
+      dist/<GameRef>/RewardAndMapUndo/{...}  +  dist/RewardAndMapUndo-v<Version>-STS2-v<GameRef>.zip
+                                                                                      (-p:GameRef=<game version>)
+    With GameRef, the packaged manifest's min_game_version is set to that game version, so each
+    zip states (and enforces) the exact game version it was built and tested for.
+  -->
   <PropertyGroup>
     <ModFolderName>RewardAndMapUndo</ModFolderName>
-    <DistDir>$(MSBuildProjectDirectory)\..\dist\$(ModFolderName)</DistDir>
+    <ManifestPath>$(MSBuildProjectDirectory)\..\RewardAndMapUndo.json</ManifestPath>
+    <PackageRoot Condition="'$(GameRef)' != ''">$(MSBuildProjectDirectory)\..\dist\$(GameRef)</PackageRoot>
+    <PackageRoot Condition="'$(GameRef)' == ''">$(MSBuildProjectDirectory)\..\dist</PackageRoot>
+    <DistDir>$(PackageRoot)\$(ModFolderName)</DistDir>
+    <ZipPath>$(MSBuildProjectDirectory)\..\dist\$(ModFolderName)-v$(Version)-STS2-v$(GameRef).zip</ZipPath>
   </PropertyGroup>
   <Target Name="PackageMod" AfterTargets="Build" Condition="'$(Configuration)' == 'Release'">
-    <Copy SourceFiles="$(TargetPath);$(MSBuildProjectDirectory)\..\RewardAndMapUndo.json" DestinationFolder="$(DistDir)" />
+    <PropertyGroup>
+      <ManifestText>$([System.IO.File]::ReadAllText('$(ManifestPath)'))</ManifestText>
+      <ManifestText Condition="'$(GameRef)' != ''">$([System.Text.RegularExpressions.Regex]::Replace($(ManifestText), '"min_game_version":\s*"[^"]*"', '"min_game_version": "$(GameRef)"'))</ManifestText>
+    </PropertyGroup>
+    <MakeDir Directories="$(DistDir)" />
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(DistDir)" />
+    <WriteLinesToFile File="$(DistDir)\RewardAndMapUndo.json" Lines="$([MSBuild]::Escape($(ManifestText)))" Overwrite="true" />
+    <Delete Files="$(ZipPath)" Condition="'$(GameRef)' != ''" />
+    <ZipDirectory SourceDirectory="$(PackageRoot)" DestinationFile="$(ZipPath)" Condition="'$(GameRef)' != ''" />
+    <Message Importance="high" Text="Packaged $(ZipPath)" Condition="'$(GameRef)' != ''" />
   </Target>
 
   <!-- dotnet build -c Release -p:Deploy=true  => also copies the mod into the game's mods folder -->
