@@ -134,7 +134,9 @@ internal static class ArrowPlacements
                 c.GrowHorizontal = Control.GrowDirection.Both;
                 c.GrowVertical = Control.GrowDirection.Begin;
             },
-            shouldShow: () => UndoSettings.ShowMapArrows,
+            // Hidden when both undo features are switched off: the arrows would have nothing to do.
+            shouldShow: () => UndoSettings.ShowMapArrows
+                              && (UndoSettings.MapUndoEnabled || UndoSettings.AncientUndoEnabled),
             accepts: _ => true);
     }
 
