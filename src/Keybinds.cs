@@ -99,6 +99,15 @@ internal static class Keybinds
         }
     }
 
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+    public static void HandleInput(NGame game, InputEvent inputEvent)
+    {
+        if (TryHandle(inputEvent))
+        {
+            game.GetViewport()?.SetInputAsHandled();
+        }
+    }
+
     /// <summary>Returns true if the event was one of our actions (and handles it).</summary>
     public static bool TryHandle(InputEvent inputEvent)
     {
@@ -121,19 +130,31 @@ internal static class Keybinds
 [HarmonyPatch(typeof(NInputManager), nameof(NInputManager.ModifyMKbKey))]
 internal static class Patch_NInputManager_ModifyMKbKey
 {
-    private static void Prefix(NInputManager __instance) => Keybinds.EnsureInMaps(__instance);
+    private static void Prefix(NInputManager __instance)
+    {
+        try { Keybinds.EnsureInMaps(__instance); }
+        catch (Exception e) { Log.Error($"[{ModEntry.Id}] keybind map: {e}"); }
+    }
 }
 
 [HarmonyPatch(typeof(NInputManager), nameof(NInputManager.ModifyKbOnlyKey))]
 internal static class Patch_NInputManager_ModifyKbOnlyKey
 {
-    private static void Prefix(NInputManager __instance) => Keybinds.EnsureInMaps(__instance);
+    private static void Prefix(NInputManager __instance)
+    {
+        try { Keybinds.EnsureInMaps(__instance); }
+        catch (Exception e) { Log.Error($"[{ModEntry.Id}] keybind map: {e}"); }
+    }
 }
 
 [HarmonyPatch(typeof(NInputSettingsEntry), nameof(NInputSettingsEntry._Ready))]
 internal static class Patch_NInputSettingsEntry_Ready
 {
-    private static void Postfix(NInputSettingsEntry __instance) => Keybinds.ApplyLabel(__instance);
+    private static void Postfix(NInputSettingsEntry __instance)
+    {
+        try { Keybinds.ApplyLabel(__instance); }
+        catch (Exception e) { Log.Error($"[{ModEntry.Id}] keybind label: {e}"); }
+    }
 }
 
 [HarmonyPatch(typeof(NGame), nameof(NGame._Input))]
@@ -143,10 +164,7 @@ internal static class Patch_NGame_Input
     {
         try
         {
-            if (Keybinds.TryHandle(inputEvent))
-            {
-                __instance.GetViewport()?.SetInputAsHandled();
-            }
+            Keybinds.HandleInput(__instance, inputEvent);
         }
         catch (Exception e)
         {

@@ -41,11 +41,11 @@ Files:
 
 ### Notes
 - Singleplayer only.
-- Each release has one zip **per game version** (e.g. `STS2-v0.111.1`, `STS2-v0.114.0`). Download the one that matches your game version.
+- Each release has one zip **per game version** (e.g. `STS2-v0.111.1`, `STS2-v0.115.0`). Download the one that matches your game version.
 
 ## Install
 
-1. Check your game version (top-right of the main menu, e.g. `v0.114.0`), then download `RewardAndMapUndo-v<mod version>-STS2-v<game version>.zip` for that version from [Releases](../../releases).
+1. Check your game version (top-right of the main menu, e.g. `v0.115.0`), then download `RewardAndMapUndo-v<mod version>-STS2-v<game version>.zip` for that version from [Releases](../../releases).
 2. Extract it and put the `RewardAndMapUndo` folder into `Slay the Spire 2/mods/`:
    ```
    Slay the Spire 2/
@@ -86,8 +86,16 @@ dotnet build -c Release -p:GameDir="D:\SteamLibrary\steamapps\common\Slay the Sp
 **Per-game-version release zips.** Each zip is built against one game version. Copy that version's `sts2.dll`, `GodotSharp.dll` and `0Harmony.dll` from `data_sts2_windows_x86_64` into `ref/<version>/` (git-ignored; game files are not redistributed) and build with the command below. It writes `dist/RewardAndMapUndo-v<mod version>-STS2-v<game version>.zip` and sets the packaged manifest's `min_game_version` to that game version. When the game updates, add a new release for the new version; earlier releases are left unchanged.
 
 ```sh
-dotnet build -c Release -p:GameRef=0.114.0
+dotnet build -c Release -p:GameRef=0.115.0
 ```
+
+**Checking binary compatibility.** A successful build against a newer `sts2.dll` does not prove that an already-built DLL still runs on it: if the game changes a member's signature (e.g. a property's type), the old DLL fails at run time. `tools/CompatCheck` compares every game member the mod DLL uses, by exact signature, with each given `sts2.dll`:
+
+```sh
+dotnet run --project tools/CompatCheck -- dist/0.111.1/RewardAndMapUndo/RewardAndMapUndo.dll ref/0.111.1/sts2.dll ref/0.115.0/sts2.dll
+```
+
+Members the mod reaches by name (reflection, Harmony patch targets) are not covered and must be checked in the decompiled game code.
 
 APIs that only exist in newer versions are accessed by reflection with a fallback (see `IsChangingRooms` in `UndoHistory.cs`), and each Harmony patch is applied separately so a missing target only disables that one feature.
 
@@ -136,11 +144,11 @@ APIs that only exist in newer versions are accessed by reflection with a fallbac
 
 ### 알아둘 점
 - 싱글플레이 전용입니다.
-- 릴리즈마다 **게임 버전별 zip**이 있습니다(예: `STS2-v0.111.1`, `STS2-v0.114.0`). 내 게임 버전에 맞는 것을 받으세요.
+- 릴리즈마다 **게임 버전별 zip**이 있습니다(예: `STS2-v0.111.1`, `STS2-v0.115.0`). 내 게임 버전에 맞는 것을 받으세요.
 
 ## 설치
 
-1. 게임 버전을 확인하고(메인 메뉴 오른쪽 위, 예: `v0.114.0`), [Releases](../../releases)에서 그 버전의 `RewardAndMapUndo-v<모드 버전>-STS2-v<게임 버전>.zip`을 받습니다.
+1. 게임 버전을 확인하고(메인 메뉴 오른쪽 위, 예: `v0.115.0`), [Releases](../../releases)에서 그 버전의 `RewardAndMapUndo-v<모드 버전>-STS2-v<게임 버전>.zip`을 받습니다.
 2. 압축을 풀어 `RewardAndMapUndo` 폴더를 `Slay the Spire 2/mods/` 안에 넣습니다.
    ```
    Slay the Spire 2/
@@ -181,8 +189,16 @@ dotnet build -c Release -p:GameDir="D:\SteamLibrary\steamapps\common\Slay the Sp
 **게임 버전별 릴리즈 zip.** zip마다 한 게임 버전을 기준으로 빌드합니다. 그 버전의 `data_sts2_windows_x86_64`에서 `sts2.dll`, `GodotSharp.dll`, `0Harmony.dll`을 `ref/<버전>/`에 복사하고(git에는 올리지 않음, 게임 파일은 재배포하지 않음) 아래 명령으로 빌드하면 `dist/RewardAndMapUndo-v<모드 버전>-STS2-v<게임 버전>.zip`이 만들어지고, zip 안 모드 정보의 `min_game_version`이 그 게임 버전으로 설정됩니다. 게임이 업데이트되면 새 버전용 릴리즈를 새로 추가하고, 이전 릴리즈는 수정하지 않습니다.
 
 ```sh
-dotnet build -c Release -p:GameRef=0.114.0
+dotnet build -c Release -p:GameRef=0.115.0
 ```
+
+**바이너리 호환성 검사.** 새 `sts2.dll` 기준으로 빌드가 된다고 해서, 이미 빌드한 DLL이 그 버전에서 실행된다는 보장은 없습니다. 게임이 멤버의 형식(예: 속성 타입)을 바꾸면 예전 DLL은 실행 중에 오류가 납니다. `tools/CompatCheck`는 모드 DLL이 쓰는 게임 멤버를 이름과 형식까지 각 `sts2.dll`과 비교합니다.
+
+```sh
+dotnet run --project tools/CompatCheck -- dist/0.111.1/RewardAndMapUndo/RewardAndMapUndo.dll ref/0.111.1/sts2.dll ref/0.115.0/sts2.dll
+```
+
+이름(리플렉션, Harmony 패치 대상)으로 찾는 멤버는 이 도구가 검사하지 않으므로, 디컴파일한 게임 코드에서 따로 확인해야 합니다.
 
 새 버전에만 있는 기능은 리플렉션으로 찾고 없으면 건너뜁니다(`UndoHistory.cs`의 `IsChangingRooms` 참고). Harmony 패치는 하나씩 따로 적용해서, 대상이 없어지면 그 기능만 꺼집니다.
 
